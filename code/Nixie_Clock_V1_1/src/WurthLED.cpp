@@ -2,6 +2,7 @@
 
 // Definicja pinu (tylko w jednym miejscu!)
 const int LED_PIN = 3;
+const int NUM_LEDS = 4;
 
 // Zmienne globalne do efektów (ukryte w tym pliku)
 uint32_t lastEffectUpdate = 0;
@@ -56,13 +57,20 @@ void setRainbowColor(uint16_t wheelPos) {
 // ====================================================================
 // GŁÓWNA FUNKCJA OBSŁUGI LEDa (Bez gain = 0x0F w definicji!)
 // ====================================================================
-void setWurthLed(bool state, uint16_t r, uint16_t g, uint16_t b, uint8_t gain) {    //4095 max value
+void setWurthLed(bool state, uint16_t r, uint16_t g, uint16_t b, uint8_t gain) {    
     if (!state) { r = 0; g = 0; b = 0; }
     noInterrupts(); 
-    send16Bits(gain, r);
-    send16Bits(gain, g);
-    send16Bits(gain, b);
+    
+    // Wysyłamy dane dla wszystkich 4 diod w jednym ciągu transmisji
+    for(int i = 0; i < NUM_LEDS; i++) {
+        send16Bits(gain, r);
+        send16Bits(gain, g);
+        send16Bits(gain, b);
+    }
+    
     interrupts(); 
+    
+    // Sygnał "latch" wykonujemy dopiero po wysłaniu danych do WSZYSTKICH diod
     delayMicroseconds(300); 
 }
 
@@ -94,6 +102,8 @@ void runEffect(int effectMode) {
                 if (effectStep % 2 == 0) { setWurthLed(true, 4095, 0, 0); } 
                 else { setWurthLed(true, 0, 0, 4095); }
             }
+        case 4: // OFF
+            turnOffWurthLed();
             break;
         default:
             setWurthLed(false, 0, 0, 0); 

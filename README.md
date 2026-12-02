@@ -9,6 +9,7 @@
 6. [BOM links](#bom-links)
 7. [Stackup](#stack-up)
 8. [To Fix in V2.1](#To-Fix-in-V2.1)
+9. [Firmware (PlatformIO)](#firmware-platformio)
 
 ---
 
@@ -97,3 +98,22 @@ https://jlcpcb.com/impedance
 - no 0-ohm resistors on tube lines
 - 250 V capacitors – wrong footprint
 - wrong connection on LDO enable ❗
+- SS pin - set to 0.1uF
+- mirrored tubes?
+- ESP cant force enable on power
+- current sense no 0 resistor - to werify !
+- photoresistor on side - to much light form tubes
+- tubes wrong angle
+
+## Firmware (PlatformIO)
+
+The firmware project is in `code/Nixie_Clock_V1_1`.
+
+1. Copy `include/Private.example.h` to `include/Private.h` and set your Wi-Fi SSID and password. Keep `Private.h` local; it is excluded from publication.
+2. Open the project in PlatformIO and select the `esp32s3_n16r2` environment.
+3. For OTA updates, set `upload_port` in `platformio.ini` to the clock's IP address. For the first USB upload, use `upload_protocol = esptool` and select the serial port.
+4. Open the clock's IP address in a browser to access the control panel.
+
+The panel provides an on/off button for `170V_EN` on GPIO35. The firmware starts with EN LOW and reports the commanded EN state separately from PGOOD. The panel does not measure the 170 V output, and output capacitors can remain charged after switching EN off.
+
+GPIO control requires the temporary UVLO-to-5 V connection to be removed and the enable resistor network to be corrected. For the proposed circuit, leave R17 unpopulated, fit R19 = 10 kOhm and R26 = 100 kOhm. Two 10 kOhm resistors in series (20 kOhm total) can replace R26 for prototype tests with the ESP32 powered at 3.3 V.
